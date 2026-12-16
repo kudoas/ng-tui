@@ -46,7 +46,3 @@ Compile the entry point and component to ESM for Node.js with `ngc`, then run th
 ng-tui lays out headings, paragraphs, lists, and inline text in rows based on their tags. It truncates lines that exceed the terminal width. It supports updates through `@if` and `@for`, the `[hidden]` binding, and `[disabled]` and `(click)` on `<button>` elements.
 
 CSS, forms, link navigation, Shadow DOM, components that manipulate the DOM directly, and browser-specific providers fall outside the renderer's scope.
-
-## Related Zenn article
-
-The Zenn article “What Angular Native Reveals About Angular's Design” discusses how Angular can render to different targets. This project explores that design in a Node.js terminal. Angular dependency injection substitutes a terminal `RendererFactory2`, so template instructions update a terminal node tree through `Renderer2`. Pressing `Enter` or `Space` invokes the selected button's click handler, and the renderer redraws the tree after Angular runs change detection. [Read the Zenn article](https://zenn.dev/da1chi/articles/1473516340d375)
