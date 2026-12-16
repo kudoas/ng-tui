@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "ng-tui",
+      "name": "@kudoas/ng-tui",
       "dependencies": {
         "string-width": "^8.1.0",
       },

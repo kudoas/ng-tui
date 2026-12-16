@@ -1,8 +1,10 @@
 {
-  "name": "ng-tui",
+  "name": "@kudoas/ng-tui",
   "version": "0.1.0",
   "description": "Render Angular standalone components in a Node.js terminal.",
-  "private": true,
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "packageManager": "bun@1.4.4",
   "repository": {
@@ -22,6 +24,8 @@
   },
   "scripts": {
     "build": "ngc -p tsconfig.json",
+    "prepack": "npm run build",
+    "check:package": "node scripts/check-package.mjs",
     "demo": "bun run build && node dist/demo/main.js",
     "test": "bun run build && node --test dist/test/*.test.js"
   },
