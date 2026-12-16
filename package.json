@@ -1,0 +1,43 @@
+{
+  "name": "ng-tui",
+  "version": "0.1.0",
+  "description": "Render Angular standalone components in a Node.js terminal.",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.4.4",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kudoas/ng-tui.git"
+  },
+  "homepage": "https://github.com/kudoas/ng-tui#readme",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    }
+  },
+  "files": ["dist/src"],
+  "engines": {
+    "node": "^22.22.3 || ^24.15.0 || ^26.0.0"
+  },
+  "scripts": {
+    "build": "ngc -p tsconfig.json",
+    "demo": "bun run build && node dist/demo/main.js",
+    "test": "bun run build && node --test dist/test/*.test.js"
+  },
+  "peerDependencies": {
+    "@angular/common": "~22.3.0",
+    "@angular/compiler": "~22.3.0",
+    "@angular/core": "~22.3.0",
+    "@angular/platform-browser": "~22.3.0",
+    "rxjs": "^7.8.0"
+  },
+  "dependencies": {
+    "string-width": "^8.1.0"
+  },
+  "devDependencies": {
+    "@angular/compiler-cli": "~22.3.0",
+    "@types/node": "^22.0.0",
+    "typescript": "~6.0.0"
+  }
+}
