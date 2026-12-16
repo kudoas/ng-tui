@@ -4,7 +4,7 @@ ng-tui is an experimental renderer for Angular standalone components in a Node.j
 
 ## Run the demo
 
-Use Bun 1.4.4 for development and Node.js 22.22.3 or later in the 22.x series, 24.15.0 or later in the 24.x series, or Node.js 26.x to run the demo. ng-tui supports Angular 22.3.x. [Angular version compatibility](https://angular.dev/reference/versions)
+ng-tui requires Node.js 26 or later and supports Angular 22.3.x. Use Bun 1.4.4 for development. [Angular version compatibility](https://angular.dev/reference/versions)
 
 ```sh
 git clone --branch develop https://github.com/kudoas/ng-tui.git
