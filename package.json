@@ -1,6 +1,7 @@
 {
   "name": "@kudoas/ng-tui",
   "version": "0.1.0",
+  "license": "MIT",
   "description": "Render Angular standalone components in a Node.js terminal.",
   "publishConfig": {
     "access": "public"
