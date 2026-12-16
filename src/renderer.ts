@@ -1,17 +1,66 @@
 import { Renderer2, RendererFactory2, ViewEncapsulation, type RendererType2 } from '@angular/core';
 
-type ClickListener = (event: TuiClickEvent) => boolean | void;
+type TerminalListener = (event: TerminalEvent) => boolean | void;
 
 export class TerminalElement {
   readonly kind = 'element';
   readonly children: TerminalNode[] = [];
   readonly attributes = new Map<string, string>();
-  readonly clickListeners = new Set<ClickListener>();
+  private readonly listeners = new Map<string, Set<TerminalListener>>();
+  private text = '';
+  caret = 0;
   parent: TerminalElement | null = null;
   hidden = false;
   disabled = false;
 
   constructor(readonly tagName: string) {}
+
+  get isTextInput(): boolean {
+    const type = this.attributes.get('type')?.toLowerCase();
+    return this.tagName === 'input' && (!type || type === 'text' || type === 'search');
+  }
+
+  get isDisabled(): boolean {
+    return this.disabled || this.attributes.has('disabled');
+  }
+
+  get value(): string {
+    return this.text;
+  }
+
+  set value(value: string) {
+    const text = value.replace(/[\r\n]/g, '');
+    // An Angular binding can echo an edit. Keep the caret in place in that case.
+    if (this.text === text) return;
+    this.text = text;
+    this.caret = text.length;
+  }
+
+  listen(type: string, listener: TerminalListener): () => void {
+    const listeners = this.listeners.get(type) ?? new Set<TerminalListener>();
+    listeners.add(listener);
+    this.listeners.set(type, listeners);
+    return () => listeners.delete(listener);
+  }
+
+  dispatch(type: string, key?: string): boolean {
+    const event = new TerminalEvent(this, type, key);
+    for (const listener of this.listeners.get(type) ?? []) {
+      if (listener(event) === false) event.preventDefault();
+    }
+    return !event.defaultPrevented;
+  }
+
+  get form(): TerminalElement | null {
+    let form = this.parent;
+    while (form && form.tagName !== 'form') form = form.parent;
+    return form;
+  }
+
+  get isSubmitButton(): boolean {
+    const type = this.attributes.get('type')?.toLowerCase();
+    return this.tagName === 'button' && (!type || type === 'submit');
+  }
 }
 
 class TerminalCharacterData {
@@ -22,12 +71,19 @@ class TerminalCharacterData {
 
 type TerminalNode = TerminalElement | TerminalCharacterData;
 
-class TuiClickEvent {
-  readonly type = 'click';
+class TerminalEvent {
   readonly detail = 0;
   defaultPrevented = false;
 
-  constructor(readonly target: TerminalElement, readonly currentTarget = target) {}
+  constructor(
+    readonly target: TerminalElement,
+    readonly type: string,
+    readonly key?: string,
+  ) {}
+
+  get currentTarget(): TerminalElement {
+    return this.target;
+  }
 
   preventDefault(): void {
     this.defaultPrevented = true;
@@ -95,10 +151,12 @@ export class TerminalRenderer extends Renderer2 {
 
   setAttribute(element: TerminalElement, name: string, value: string): void {
     element.attributes.set(name, value);
+    if (name === 'value') element.value = value;
   }
 
   removeAttribute(element: TerminalElement, name: string): void {
     element.attributes.delete(name);
+    if (name === 'value') element.value = '';
   }
 
   // CSS and class bindings have no terminal layout semantics.
@@ -113,6 +171,12 @@ export class TerminalRenderer extends Renderer2 {
       case 'disabled':
         element[name] = Boolean(value);
         break;
+      case 'value':
+        element.value = String(value ?? '');
+        break;
+      case 'type':
+        this.setAttribute(element, name, String(value ?? ''));
+        break;
       case 'textContent':
         this.clearChildren(element);
         if (value != null && value !== '') this.appendChild(element, this.createText(String(value)));
@@ -124,22 +188,43 @@ export class TerminalRenderer extends Renderer2 {
     node.value = value;
   }
 
-  listen(target: unknown, eventName: string, callback: ClickListener): () => void {
-    if (!(target instanceof TerminalElement) || eventName !== 'click') return () => {};
-    target.clickListeners.add(callback);
-    return () => target.clickListeners.delete(callback);
+  listen(target: unknown, eventName: string, callback: TerminalListener): () => void {
+    if (!(target instanceof TerminalElement)) return () => {};
+    if (eventName.startsWith('keydown.')) {
+      const key = eventName.slice('keydown.'.length).toLowerCase();
+      return target.listen('keydown', event => {
+        if (event.key?.toLowerCase() === key) return callback(event);
+      });
+    }
+    return target.listen(eventName, callback);
   }
 
   click(button: TerminalElement): void {
-    const event = new TuiClickEvent(button);
-    for (const listener of [...button.clickListeners]) {
-      if (listener(event) === false) event.preventDefault();
-    }
+    if (button.isDisabled || !button.dispatch('click')) return;
+    if (button.isSubmitButton) button.form?.dispatch('submit');
+  }
+
+  submitFrom(input: TerminalElement): void {
+    const form = input.form;
+    if (!form) return;
+    const button = findSubmitButton(form);
+    if (button) this.click(button);
+    else form.dispatch('submit');
   }
 
   private clearChildren(element: TerminalElement): void {
     for (const child of element.children) child.parent = null;
     element.children.length = 0;
+  }
+}
+
+function findSubmitButton(parent: TerminalElement): TerminalElement | undefined {
+  for (const child of parent.children) {
+    if (child.kind !== 'element' || child.tagName === 'form') continue;
+    if (child.hidden || child.attributes.has('hidden')) continue;
+    if (child.isSubmitButton) return child;
+    const button = findSubmitButton(child);
+    if (button) return button;
   }
 }
 

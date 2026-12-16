@@ -15,6 +15,7 @@ import {
 import { createApplication } from '@angular/platform-browser';
 import { stdin, stdout } from 'node:process';
 import { emitKeypressEvents, type Key } from 'node:readline';
+import { handleKey } from './keyboard.js';
 import { TerminalRendererFactory } from './renderer.js';
 import { fitLine, TerminalScreen } from './screen.js';
 
@@ -72,7 +73,7 @@ export async function renderToText<T>(component: Type<T>, options: TuiOptions = 
 const ENTER_SCREEN = '\u001b[?1049h\u001b[?25l';
 const EXIT_SCREEN = '\u001b[?25h\u001b[?1049l';
 const CLEAR_FRAME = '\u001b[H\u001b[2J';
-const KEY_HELP = 'Tab / ↑↓ Move   Enter / Space Activate   Ctrl+C Quit';
+const KEY_HELP = 'Tab/↑↓ Focus   ←→ Edit   Enter/Space Activate   PgUp/PgDn Scroll   Ctrl+C Quit';
 
 let running = false;
 
@@ -87,14 +88,15 @@ export async function runInTerminal<T>(component: Type<T>, options: TuiOptions =
   let draw: (() => void) | undefined;
   let drawPending = false;
   try {
-    const { application, renderer, screen } = await mount(component, options, () => {
+    const scheduleDraw = () => {
       if (!draw || drawPending) return;
       drawPending = true;
       queueMicrotask(() => {
         drawPending = false;
         draw?.();
       });
-    });
+    };
+    const { application, renderer, screen } = await mount(component, options, scheduleDraw);
 
     const { promise, resolve: stop, reject } = Promise.withResolvers<void>();
     const wasRaw = stdin.isRaw;
@@ -120,31 +122,19 @@ export async function runInTerminal<T>(component: Type<T>, options: TuiOptions =
       lastFrame = undefined;
       draw?.();
     };
-    const onKey = (_: string, key: Key) => {
+    const onKey = (text: string | undefined, key: Key) => {
       if (!key) return;
       if (key.ctrl && (key.name === 'c' || key.name === 'd')) {
         stop();
         return;
       }
-      if (key.ctrl || key.meta) return;
-      switch (key.name) {
-        case 'tab':
-        case 'up':
-        case 'down':
-          screen.moveFocus(key.name === 'up' || (key.name === 'tab' && key.shift) ? -1 : 1);
-          draw?.();
-          break;
-        case 'return':
-        case 'enter':
-        case 'space': {
-          const button = screen.activeButton();
-          try {
-            if (button) renderer.click(button);
-          } catch (error) {
-            reject(error);
-          }
-          break;
-        }
+      try {
+        handleKey(screen, renderer, text, key);
+        // A single stdin chunk can contain both the last edit and Enter.
+        application.tick();
+        scheduleDraw();
+      } catch (error) {
+        reject(error);
       }
     };
 
