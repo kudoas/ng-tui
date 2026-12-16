@@ -31,11 +31,31 @@ class TaskButton {
   templateUrl: './task-list.html',
 })
 export class TaskList {
+  private nextId = initialTasks.length + 1;
+  readonly draft = signal('');
+  readonly title = computed(() => this.draft().trim());
   readonly tasks = signal(initialTasks);
   readonly doneCount = computed(() => this.tasks().filter(task => task.done).length);
+  readonly canReset = computed(() =>
+    this.draft().length > 0 || this.tasks().length > initialTasks.length || this.doneCount() > 0,
+  );
   readonly orderedTasks = computed(() =>
     this.tasks().toSorted((left, right) => Number(left.done) - Number(right.done)),
   );
+
+  onKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Escape') this.draft.set('');
+  }
+
+  addTask(event: Event): void {
+    event.preventDefault();
+    const label = this.title();
+    if (!label) return;
+
+    const task = { id: this.nextId++, label, done: false };
+    this.tasks.update(tasks => [...tasks, task]);
+    this.draft.set('');
+  }
 
   toggle(id: number): void {
     this.tasks.update(tasks =>
@@ -45,5 +65,6 @@ export class TaskList {
 
   reset(): void {
     this.tasks.set(initialTasks);
+    this.draft.set('');
   }
 }

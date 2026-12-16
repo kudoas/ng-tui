@@ -5,10 +5,22 @@
   } @else {
     <p>{{ doneCount() }} / {{ tasks().length }} complete</p>
   }
+  <form (submit)="addTask($event)">
+    <label for="task-title">New task (Enter to add, Esc to clear)</label>
+    <input
+      #taskInput
+      id="task-title"
+      type="text"
+      [value]="draft()"
+      (input)="draft.set(taskInput.value)"
+      (keydown)="onKeydown($event)"
+    />
+    <button type="submit" [disabled]="!title()">Add task</button>
+  </form>
   @for (task of orderedTasks(); track task.id) {
     <demo-task-button [task]="task" (toggled)="toggle($event)" />
   }
-  <button type="button" [disabled]="doneCount() === 0" (click)="reset()">
+  <button type="button" [disabled]="!canReset()" (click)="reset()">
     Reset all
   </button>
 </main>
