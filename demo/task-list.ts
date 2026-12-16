@@ -7,9 +7,9 @@ interface Task {
 }
 
 const initialTasks: Task[] = [
-  { id: 1, label: 'Angular のテンプレートを表示する', done: false },
-  { id: 2, label: 'キーボードでタスクを切り替える', done: false },
-  { id: 3, label: 'Signal の更新を確認する', done: false },
+  { id: 1, label: 'Render an Angular template', done: false },
+  { id: 2, label: 'Toggle a task with the keyboard', done: false },
+  { id: 3, label: 'Check signal updates', done: false },
 ];
 
 @Component({

@@ -15,7 +15,7 @@ test('runs Angular templates and destroys each mounted application', async () =>
       @if (items().length) {
         <ul>@for (item of items(); track item) { <li>{{ item }}</li> }</ul>
       }
-      <p [hidden]="true">非表示</p>
+      <p [hidden]="true">Hidden</p>
       <button [disabled]="true">{{ action }}</button>
     `,
   })
@@ -30,12 +30,12 @@ test('runs Angular templates and destroys each mounted application', async () =>
   }
 
   const render = (items: string[]) => renderToText(TestComponent, {
-    providers: [{ provide: label, useValue: '終了' }],
-    bindings: [inputBinding('heading', () => '見出し'), inputBinding('items', () => items)],
+    providers: [{ provide: label, useValue: 'Exit' }],
+    bindings: [inputBinding('heading', () => 'Heading'), inputBinding('items', () => items)],
   });
 
-  assert.equal(await render(['一つ目', '二つ目']), '見出し\n• 一つ目\n• 二つ目\n  ( 終了 )');
-  assert.equal(await render([]), '見出し\n  ( 終了 )');
+  assert.equal(await render(['First item', 'Second item']), 'Heading\n• First item\n• Second item\n  ( Exit )');
+  assert.equal(await render([]), 'Heading\n  ( Exit )');
   assert.equal(destroyed, 2);
   assert.equal(typeof globalThis.document, 'undefined');
 });
@@ -67,8 +67,9 @@ test('preserves focus when a button moves and skips disabled and removed buttons
   assert.equal(clicks, 1);
 });
 
-test('fits Japanese text and emoji in terminal columns', () => {
-  assert.equal(fitLine('日本語', 5), '日本…');
-  assert.equal(fitLine('👩‍💻界面', 3), '👩‍💻…');
+test('fits CJK text and emoji in terminal columns', () => {
+  const technologistEmoji = '\u{1F469}\u200D\u{1F4BB}';
+  assert.equal(fitLine('\u65E5\u672C\u8A9E', 5), '\u65E5\u672C…');
+  assert.equal(fitLine(`${technologistEmoji}\u754C\u9762`, 3), `${technologistEmoji}…`);
   assert.equal(fitLine('abc', 0), '');
 });

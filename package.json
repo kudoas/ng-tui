@@ -9,7 +9,7 @@
     "type": "git",
     "url": "git+https://github.com/kudoas/ng-tui.git"
   },
-  "homepage": "https://github.com/kudoas/ng-tui#readme",
+  "homepage": "https://github.com/kudoas/ng-tui/blob/develop/README.md",
   "exports": {
     ".": {
       "types": "./dist/src/index.d.ts",

@@ -72,7 +72,7 @@ export async function renderToText<T>(component: Type<T>, options: TuiOptions = 
 const ENTER_SCREEN = '\u001b[?1049h\u001b[?25l';
 const EXIT_SCREEN = '\u001b[?25h\u001b[?1049l';
 const CLEAR_FRAME = '\u001b[H\u001b[2J';
-const KEY_HELP = 'Tab / ↑↓ 移動   Enter / Space 実行   Ctrl+C 終了';
+const KEY_HELP = 'Tab / ↑↓ Move   Enter / Space Activate   Ctrl+C Quit';
 
 let running = false;
 
